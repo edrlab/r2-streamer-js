@@ -8,3 +8,6 @@ misc/*
 node_modules/*
 tools/*
 tsconfigs/*
+
+.vera
+.flox

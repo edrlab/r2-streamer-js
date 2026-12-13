@@ -12,6 +12,19 @@
     rimraf tmp-bundle.cson
   '
 
+  'taze:minor': '
+    npm exec --no --offline --cache /tmp/empty-npm-cache -- taze --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd .
+  '
+  'taze:major': '
+    npm exec --no --offline --cache /tmp/empty-npm-cache -- taze major --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd .
+  '
+  'taze': '
+    npm run taze:minor ; npm run taze:major
+  '
+  'npmi': '
+    sfw --verbose npm install --ignore-scripts --min-release-age=3 --allow-git=root --foreground-scripts
+  '
+
   'copydist': '
     cpy "./dist/" ../r2-navigator-js/node_modules/r2-streamer-js/ --cwd=./ &&
     cpy "./dist/" ../r2-testapp-js/node_modules/r2-streamer-js/ --cwd=./ &&
@@ -173,6 +186,8 @@
       "!**/*.jpeg"
       "!**/*.png"
       "!**/*.log"
+      "!.vera/**/*"
+      "!.flox/**/*"
   '
 
   'lint:typescript:full': '

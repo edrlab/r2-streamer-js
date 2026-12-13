@@ -1,3 +1,13 @@
+# DEPRECATION NOTICE
+
+___
+___
+
+This component is no longer actively maintained as a standalone code repository / NPM package. Instead, the source is integrated directy in the Thorium Desktop reader repository: https://github.com/edrlab/thorium-reader/tree/develop/src/r2-xxx-js
+
+___
+___
+
 # NodeJS / TypeScript Readium-2 "streamer"
 
 NodeJS implementation (written in TypeScript) and HTTP micro-services (Express middleware) for https://github.com/readium/architecture/tree/master/streamer

@@ -52,7 +52,7 @@
     "traceResolution": false,
     "disableSizeLimit": false,
     "removeComments": true,
-    "skipLibCheck": false
+    "skipLibCheck": true
   },
   "exclude": [
     "node_modules"

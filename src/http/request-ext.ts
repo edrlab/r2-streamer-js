@@ -25,6 +25,9 @@ export const _authRequest = "authRequest";
 export const _authRefresh = "authRefresh";
 
 export interface IRequestPayloadExtension extends express.Request {
+    // Express 5 (@types/express 5) types req.params values as string | string[] (wildcard route params)
+    // but this server only uses named ":param" placeholders, which are always strings.
+    params: { [key: string]: string };
     lcpPass64: string;
     pathBase64: string;
     asset: string;

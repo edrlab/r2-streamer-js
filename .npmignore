@@ -3,3 +3,6 @@ node_modules_NPM
 node_modules_YARN
 .DS_Store
 lcp.node
+
+.vera
+.flox
