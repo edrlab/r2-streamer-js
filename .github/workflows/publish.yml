@@ -1,0 +1,110 @@
+#
+# https://docs.npmjs.com/trusted-publishers
+# https://docs.npmjs.com/staged-publishing
+#
+
+#GIT_COMMITTER_DATE="$(git show develop --format=%aD | head -1)" git tag -a "v1.0.52" develop -m "release tag v1.0.52" && git push --tags origin develop && git --no-pager tag --list --format='%(refname)   %(taggerdate)'
+
+#git tag -d v1.0.52 && git push origin :refs/tags/v1.0.52
+
+name: Publish Package
+
+#on:
+#  release:
+#    types: [published]
+
+on:
+  push:
+    #branches: [develop]
+    tags:
+      # https://github.com/edrlab/r2-streamer-js/settings/rules
+      - 'v*' # excludes slash /
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# https://docs.github.com/en/actions/security-guides/automatic-token-authentication#permissions-for-the-github_token
+# https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#permissions
+permissions:
+  actions: none
+  artifact-metadata: none
+  attestations: none
+  checks: none
+  contents: none # <==========
+  deployments: none
+  discussions: none
+  id-token: none # <==========
+  issues: none
+  models: none
+  packages: none
+  pages: none
+  pull-requests: none
+  repository-projects: none
+  security-events: none
+  statuses: none
+
+jobs:
+  job-build_and_publish:
+    permissions:
+      actions: none
+      artifact-metadata: none
+      attestations: none
+      checks: none
+      contents: read # <==========
+      deployments: none
+      discussions: none
+      id-token: write # <========== Trusted Publishing OpenID Connect
+      issues: none
+      models: none
+      packages: none
+      pages: none
+      pull-requests: none
+      repository-projects: none
+      security-events: none
+      statuses: none
+    #if: "github.event_name == 'push' && contains(github.event.head_commit.message, 'release tag')"
+    #if: "contains(github.event.head_commit.message, 'release tag')"
+    if: "github.event_name != 'pull_request' && !contains(github.event.head_commit.message, 'skip ci') && github.repository_owner == 'edrlab' && github.repository == 'edrlab/r2-streamer-js'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # https://github.com/actions/checkout/commits/v7.0.1
+      # https://github.com/actions/checkout/commits/3d3c42e5aac5ba805825da76410c181273ba90b1
+      # https://github.com/actions/checkout/compare/v7.0.1...3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # https://github.com/actions/setup-node/commits/v7.1.0
+      # https://github.com/actions/setup-node/commits/949feb2413d6458794dcd2491c4babbbce0c15c1
+      # https://github.com/actions/setup-node/compare/v7.1.0...949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        # https://github.com/actions/setup-node#caching-global-packages-data
+        # https://github.com/actions/setup-node/blob/main/docs/advanced-usage.md#caching-packages-data
+        # https://github.com/actions/cache/blob/main/examples.md#node---npm
+        # https://github.com/actions/setup-node/issues/1553#issuecomment-4750595425
+        with:
+          node-version: '26'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+          cache: ''
+      #        cache: 'npm'
+      #        node-version-file: package.json
+      #        package-manager-cache: true
+      #        cache-dependency-path: 'package-lock.json'
+      #check-latest: true
+      - run: node --version ; npm --version
+      - run: npm --global install npm@^12
+      - run: npm --version
+      - run: npm --global --ignore-scripts --foreground-scripts install sfw
+      - run: sfw --version
+      - name: NPM INSTALL
+        # ; (npm audit || echo OK) ; (npm outdated || echo OK) ; ((npm exec --no --offline -- taze --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 1 --loglevel debug --cwd . && npm exec --no --offline -- taze --maturity-period 3 major --fail-on-outdated --all --force --include-locked --concurrency 1 --loglevel debug --cwd .) || echo OK)
+        run: rm -rf node_modules ; npm ci --ignore-scripts --foreground-scripts --allow-git=root
+        shell: bash
+      - name: BUILD
+        run: npm run build:all
+        shell: bash
+      - name: PACKAGE PUBLISH
+        shell: bash
+        run: npm stage publish --access public --tag=latest .
